@@ -62,24 +62,7 @@ logger = logging.getLogger(__name__)
 @llm.hookimpl
 def register_models(register):
     """Register all saved consortiums as models."""
-    try:
-        db = DatabaseConnection.get_connection()
-        if "consortium_configs" not in db.table_names():
-            return
-        
-        for row in db["consortium_configs"].rows:
-            name = row.get("name")
-            if name:
-                try:
-                    config_data = json.loads(row.get("config", "{}"))
-                    config = ConsortiumConfig.from_dict(config_data)
-                    model = ConsortiumModel(name, config)
-                    register(model)
-                    logger.debug(f"Registered consortium model: {name}")
-                except Exception as e:
-                    logger.error(f"Failed to register consortium model '{name}': {e}")
-    except Exception as e:
-        logger.error(f"Failed to register consortium models: {e}")
+    pass
 
 __all__ = [
     "ConsortiumOrchestrator",

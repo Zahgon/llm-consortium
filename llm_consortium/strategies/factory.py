@@ -47,73 +47,11 @@ else:
 
 def list_available_strategies() -> Dict[str, Dict[str, str]]:
     """Return discoverable built-in strategies with human-readable descriptions."""
-    return {
-        name: {
-            "class_name": strategy_class.__name__,
-            "description": _strategy_descriptions.get(name, "No description available."),
-        }
-        for name, strategy_class in sorted(_strategy_registry.items())
-    }
+    pass
 
 
 def create_strategy(strategy_name: Optional[str], orchestrator: 'ConsortiumOrchestrator', params: Optional[Dict[str, Any]] = None) -> ConsortiumStrategy:
     """
     Factory function to create and initialize strategy instances based on name.
     """
-    params = params or {}
-    normalized_name = (strategy_name or 'default').lower().strip()
-    if not normalized_name:
-        normalized_name = 'default'
-
-    logger.debug(f"Attempting to create strategy '{normalized_name}' with params: {params}")
-
-    # 1. Check the explicit registry first
-    StrategyClass = _strategy_registry.get(normalized_name)
-
-    # 2. If not in registry, attempt dynamic import
-    if StrategyClass is None:
-        logger.debug(f"Strategy '{normalized_name}' not in registry. Attempting dynamic import...")
-        try:
-            module_name = f".{normalized_name}"
-            class_name = "".join(part.capitalize() for part in normalized_name.split('_')) + "Strategy"
-
-            strategy_module = importlib.import_module(module_name, package=__package__)
-            StrategyClass = getattr(strategy_module, class_name, None)
-
-            if StrategyClass and issubclass(StrategyClass, ConsortiumStrategy):
-                logger.info(f"Dynamically loaded strategy '{normalized_name}' -> {StrategyClass.__name__}")
-            else:
-                logger.warning(f"Dynamic import failed: Could not find valid class '{class_name}' in module '{module_name}'.")
-                StrategyClass = None
-
-        except ImportError:
-            logger.warning(f"Dynamic import failed: Could not import module '{module_name}' for strategy '{normalized_name}'.")
-            StrategyClass = None
-        except AttributeError:
-             logger.warning(f"Dynamic import failed: Class '{class_name}' not found in module '{module_name}'.")
-             StrategyClass = None
-        except Exception as e:
-             logger.exception(f"Unexpected error during dynamic import of strategy '{normalized_name}': {e}")
-             StrategyClass = None
-
-    # 3. Instantiate the class if found, otherwise raise error
-    if StrategyClass:
-        try:
-            instance = StrategyClass(orchestrator, params)
-            logger.debug(f"Successfully instantiated strategy '{normalized_name}'")
-            return instance
-        except Exception as e:
-            logger.exception(f"Error initializing strategy class '{StrategyClass.__name__}' for strategy '{normalized_name}': {e}")
-            raise ValueError(f"Initialization failed for strategy '{normalized_name}': {e}") from e
-    else:
-        available = list(_strategy_registry.keys())
-        
-        # Provide helpful error message for semantic strategy
-        if normalized_name == "semantic" and not SEMANTIC_AVAILABLE:
-            raise ValueError(
-                f"The 'semantic' strategy requires optional dependencies. "
-                f"Install with: pip install llm-consortium[embeddings]"
-            )
-        
-        logger.error(f"Unknown strategy requested: '{normalized_name}'. Available: {available}")
-        raise ValueError(f"Unknown strategy: '{normalized_name}'. Available: {', '.join(available)}")
+    pass

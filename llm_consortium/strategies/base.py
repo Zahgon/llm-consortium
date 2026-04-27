@@ -44,7 +44,7 @@ class ConsortiumStrategy(ABC):
         Called at the beginning of each `orchestrate()` run to reset or
         initialize any state required by the strategy for that run.
         """
-        self.iteration_state = {} # Reset state for a new orchestration run
+        pass
         # Subclasses can override to perform more specific initialization
 
     @abstractmethod
@@ -119,7 +119,7 @@ class ConsortiumStrategy(ABC):
             The modified system prompt, or None if no system prompt should be used.
             Default implementation returns the `default_prompt` unmodified.
         """
-        return default_prompt
+        pass
 
     def prepare_iteration_prompt(self, model_id: str, instance: int, original_prompt: str, iteration: int) -> str:
         """
@@ -136,14 +136,4 @@ class ConsortiumStrategy(ABC):
         Returns:
             The formatted prompt string for this iteration.
         """
-        if not self.orchestrator.iteration_history:
-             return original_prompt
-             
-        prev_synth = self.orchestrator.iteration_history[-1].get("synthesis", {}).get("synthesis", "")
-        
-        guidance = f"""Iteration Guidance:\nPlease improve upon the previous iteration based on this synthesis:\n{prev_synth}"""
-        
-        if getattr(self.orchestrator, 'manual_context', False):
-             return f"Original Context/Prompt: {original_prompt}\n---\n{guidance}"
-        else:
-             return guidance
+        pass

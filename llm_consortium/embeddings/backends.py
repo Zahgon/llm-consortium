@@ -30,16 +30,7 @@ class OpenAIBackend(BaseEmbeddingBackend):
         self.model = model
         self._dimension = 1536
 
-    def embed(self, text: str) -> np.ndarray:
-        if hasattr(openai, "embeddings") and hasattr(openai.embeddings, "create"):
-            response = openai.embeddings.create(input=text, model=self.model)
-        else:
-            client = openai.OpenAI()
-            response = client.embeddings.create(input=text, model=self.model)
-        return np.array(response.data[0].embedding, dtype=float)
 
-    def dimension(self) -> int:
-        return self._dimension
 
 
 class SentenceTransformerBackend(BaseEmbeddingBackend):
@@ -50,11 +41,7 @@ class SentenceTransformerBackend(BaseEmbeddingBackend):
         self._model = SentenceTransformer(model)
         self._dimension = int(self._model.get_sentence_embedding_dimension() or 384)
 
-    def embed(self, text: str) -> np.ndarray:
-        return np.array(self._model.encode(text), dtype=float)
 
-    def dimension(self) -> int:
-        return self._dimension
 
 
 class ChutesBackend(BaseEmbeddingBackend):
@@ -70,24 +57,4 @@ class ChutesBackend(BaseEmbeddingBackend):
         self.model = model
         self._dimension = default_dimension
 
-    def embed(self, text: str) -> np.ndarray:
-        token = os.environ.get("CHUTES_API_TOKEN")
-        if not token:
-            raise RuntimeError("CHUTES_API_TOKEN is required for the chutes embedding backend")
 
-        response = self.client.post(
-            self.endpoint,
-            headers={
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json",
-            },
-            json={"input": text, "model": self.model},
-            timeout=30,
-        )
-        response.raise_for_status()
-        vector = np.array(response.json()["data"][0]["embedding"], dtype=float)
-        self._dimension = int(vector.shape[0])
-        return vector
-
-    def dimension(self) -> int:
-        return self._dimension

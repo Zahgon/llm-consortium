@@ -17,15 +17,11 @@ class DefaultStrategy(ConsortiumStrategy):
 
     def select_models(self, available_models: Dict[str, int], current_prompt: str, iteration: int) -> Dict[str, int]:
         """Selects all available models defined in the orchestrator's config."""
-        logger.debug(f"[DefaultStrategy Iteration {iteration}] Selecting all available models: {available_models}")
-        # Return a copy to avoid potential modification issues if the caller modifies it
-        return available_models.copy()
+        pass
 
     def process_responses(self, successful_responses: List[Dict[str, Any]], iteration: int) -> List[Dict[str, Any]]:
         """Returns the list of successful responses unmodified."""
-        logger.debug(f"[DefaultStrategy Iteration {iteration}] Passing through {len(successful_responses)} successful responses without modification.")
-        # Return the original list (or a copy if modification is a concern downstream)
-        return successful_responses
+        pass
 
     # No need to override update_state or initialize_state as this strategy is stateless.
 
@@ -34,17 +30,4 @@ class DefaultStrategy(ConsortiumStrategy):
         Implements a cache-optimized prompt structure for subsequent iterations.
         Places the long, static original prompt BEFORE the dynamic iteration history.
         """
-        if not self.orchestrator.iteration_history:
-             return original_prompt
-             
-        prev_synth = self.orchestrator.iteration_history[-1].get("synthesis", {}).get("synthesis", "")
-        
-        guidance = f"""Iteration Guidance:
-Please improve upon the previous iteration based on this synthesis:
-{prev_synth}"""
-
-        if getattr(self.orchestrator, 'manual_context', False):
-            # Cache-optimized layout: Static content first, dynamic content last
-            return f"Original Context/Prompt: {original_prompt}\n---\n{guidance}"
-        else:
-            return guidance
+        pass
